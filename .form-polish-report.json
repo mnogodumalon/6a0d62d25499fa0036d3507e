@@ -1,0 +1,10 @@
+{
+  "entities": {
+    "Beispieleingabe": {
+      "placeholders_set": 7,
+      "defaults_keys": ["kategorie"],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten (Name, E-Mail, Datum, Notizen) ohne numerische Felder, Datums-Paare oder applookup-Preise — nichts berechenbar"
+    }
+  }
+}

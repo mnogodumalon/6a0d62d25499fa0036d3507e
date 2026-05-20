@@ -1,0 +1,11 @@
+{
+  "BeispieleingabeDialog.tsx": {
+    "vorname": "z. B. Max",
+    "nachname": "z. B. Mustermann",
+    "email": "z. B. max@example.com",
+    "telefon": "z. B. 030 123456",
+    "geburtsdatum": "Wann wurdest du geboren?",
+    "anmerkungen": "Besonderheiten, Notizen, Anliegen...",
+    "kategorie": "Wähle eine Kategorie"
+  }
+}
