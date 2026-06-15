@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { LivingAppsService, extractRecordId, createRecordUrl } from '@/services/livingAppsService';
 import type { Beispieleingabe } from '@/types/app';
 import { APP_IDS } from '@/types/app';
@@ -11,7 +12,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { IconPencil, IconTrash, IconPlus, IconSearch, IconArrowsUpDown, IconArrowUp, IconArrowDown } from '@tabler/icons-react';
 import { BeispieleingabeDialog } from '@/components/dialogs/BeispieleingabeDialog';
-import { BeispieleingabeViewDialog } from '@/components/dialogs/BeispieleingabeViewDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { PageShell } from '@/components/PageShell';
 import { AI_PHOTO_SCAN, AI_PHOTO_LOCATION } from '@/config/ai-features';
@@ -23,13 +23,13 @@ function formatDate(d?: string) {
 }
 
 export default function BeispieleingabePage() {
+  const navigate = useNavigate();
   const [records, setRecords] = useState<Beispieleingabe[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<Beispieleingabe | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Beispieleingabe | null>(null);
-  const [viewingRecord, setViewingRecord] = useState<Beispieleingabe | null>(null);
   const [sortKey, setSortKey] = useState('');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
 
@@ -174,7 +174,7 @@ export default function BeispieleingabePage() {
           </TableHeader>
           <TableBody>
             {sortRecords(filtered).map(record => (
-              <TableRow key={record.record_id} className="hover:bg-muted/50 transition-colors cursor-pointer" onClick={(e) => { if ((e.target as HTMLElement).closest('button, [role="checkbox"]')) return; setViewingRecord(record); }}>
+              <TableRow key={record.record_id} className="hover:bg-muted/50 transition-colors cursor-pointer" onClick={(e) => { if ((e.target as HTMLElement).closest('button, [role="checkbox"]')) return; navigate(`/beispieleingabe/${record.record_id}`); }}>
                 <TableCell className="font-medium">{record.fields.vorname ?? '—'}</TableCell>
                 <TableCell>{record.fields.nachname ?? '—'}</TableCell>
                 <TableCell>{record.fields.email ?? '—'}</TableCell>
@@ -210,6 +210,7 @@ export default function BeispieleingabePage() {
         onClose={() => { setDialogOpen(false); setEditingRecord(null); }}
         onSubmit={editingRecord ? handleUpdate : handleCreate}
         defaultValues={editingRecord?.fields}
+        recordId={editingRecord?.record_id}
         enablePhotoScan={AI_PHOTO_SCAN['Beispieleingabe']}
         enablePhotoLocation={AI_PHOTO_LOCATION['Beispieleingabe']}
       />
@@ -222,12 +223,6 @@ export default function BeispieleingabePage() {
         description="Are you sure? This action cannot be undone."
       />
 
-      <BeispieleingabeViewDialog
-        open={!!viewingRecord}
-        onClose={() => setViewingRecord(null)}
-        record={viewingRecord}
-        onEdit={(r) => { setViewingRecord(null); setEditingRecord(r); }}
-      />
     </PageShell>
   );
 }

@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import type { ComputedContext } from '@/config/form-enhancements/types';
 import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef } from '@/config/form-enhancements/types';
 import { formEnhancements, computedDeps, computedApplookupRefs } from '@/config/form-enhancements/Beispieleingabe';
+import { AttachmentsSection } from '@/components/AttachmentsSection';
 import { Textarea } from '@/components/ui/textarea';
 import { DatePicker } from '@/components/DatePicker';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -24,13 +25,26 @@ interface BeispieleingabeDialogProps {
   onClose: () => void;
   onSubmit: (fields: Beispieleingabe['fields']) => Promise<void>;
   defaultValues?: Beispieleingabe['fields'];
+  /** Record id when editing — enables the attachments section. Omit on create. */
+  recordId?: string;
   enablePhotoScan?: boolean;
   enablePhotoLocation?: boolean;
 }
 
-export function BeispieleingabeDialog({ open, onClose, onSubmit, defaultValues, enablePhotoScan = true, enablePhotoLocation = true }: BeispieleingabeDialogProps) {
+export function BeispieleingabeDialog({ open, onClose, onSubmit, defaultValues, recordId, enablePhotoScan = true, enablePhotoLocation = true }: BeispieleingabeDialogProps) {
   const [fields, setFields] = useState<Partial<Beispieleingabe['fields']>>({});
   const [saving, setSaving] = useState(false);
+  // Dirty-tracking: in edit-mode the Speichern button is disabled until the
+  // user actually changes something. JSON.stringify is good enough for our
+  // fields (plain values + LookupValue objects + string arrays).
+  const isDirty = useMemo(() => {
+    if (!defaultValues) return true;  // create-mode: always allow submit
+    try {
+      return JSON.stringify(fields) !== JSON.stringify(defaultValues);
+    } catch {
+      return true;
+    }
+  }, [fields, defaultValues]);
   const [aiOpen, setAiOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanSuccess, setScanSuccess] = useState(false);
@@ -230,7 +244,7 @@ export function BeispieleingabeDialog({ open, onClose, onSubmit, defaultValues, 
         <Label htmlFor="vorname">Vorname</Label>
         <Input
           id="vorname"
-          placeholder="z. B. Max"
+          placeholder=""
           value={fields.vorname ?? ''}
           onChange={e => setFields(f => ({ ...f, vorname: e.target.value }))}
         />
@@ -241,7 +255,7 @@ export function BeispieleingabeDialog({ open, onClose, onSubmit, defaultValues, 
         <Label htmlFor="nachname">Nachname</Label>
         <Input
           id="nachname"
-          placeholder="z. B. Mustermann"
+          placeholder=""
           value={fields.nachname ?? ''}
           onChange={e => setFields(f => ({ ...f, nachname: e.target.value }))}
         />
@@ -253,7 +267,7 @@ export function BeispieleingabeDialog({ open, onClose, onSubmit, defaultValues, 
         <Input
           id="email"
           type="email"
-          placeholder="z. B. max@example.com"
+          placeholder=""
           value={fields.email ?? ''}
           onChange={e => setFields(f => ({ ...f, email: e.target.value }))}
         />
@@ -274,7 +288,7 @@ export function BeispieleingabeDialog({ open, onClose, onSubmit, defaultValues, 
         <Label htmlFor="geburtsdatum">Geburtsdatum</Label>
         <DatePicker
           id="geburtsdatum"
-          placeholder="Wann wurdest du geboren?"
+          placeholder=""
           mode="date"
           value={fields.geburtsdatum ?? null}
           onChange={v => setFields(f => ({ ...f, geburtsdatum: v ?? undefined }))}
@@ -286,7 +300,7 @@ export function BeispieleingabeDialog({ open, onClose, onSubmit, defaultValues, 
         <Label htmlFor="anmerkungen">Anmerkungen</Label>
         <Textarea
           id="anmerkungen"
-          placeholder="Besonderheiten, Notizen, Anliegen..."
+          placeholder=""
           value={fields.anmerkungen ?? ''}
           onChange={e => setFields(f => ({ ...f, anmerkungen: e.target.value }))}
           rows={3}
@@ -693,12 +707,17 @@ export function BeispieleingabeDialog({ open, onClose, onSubmit, defaultValues, 
                 })()}
               </div>
             )}
+            {recordId && (
+              <div className="pt-2 border-t border-border">
+                <AttachmentsSection appId={APP_IDS.BEISPIELEINGABE} recordId={recordId} />
+              </div>
+            )}
           </div>
           <DialogFooter className="sticky bottom-0 border-t bg-background/95 backdrop-blur px-6 py-3 gap-2">
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button
               type="submit"
-              disabled={saving}
+              disabled={saving || !isDirty}
             >
               {saving ? 'Saving...' : defaultValues ? 'Save' : 'Create'}
             </Button>

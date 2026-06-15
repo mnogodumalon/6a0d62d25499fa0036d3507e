@@ -5,6 +5,11 @@ export function formatDate(s: string | undefined) {
   try { return format(parseISO(s), 'MMM d, yyyy'); } catch { return s; }
 }
 
+export function formatDateTime(s: string | undefined) {
+  if (!s) return '—';
+  try { return format(parseISO(s), 'MMM d, yyyy, h:mm a'); } catch { return s; }
+}
+
 export function formatCurrency(v: number | undefined) {
   if (v == null) return '—';
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v);

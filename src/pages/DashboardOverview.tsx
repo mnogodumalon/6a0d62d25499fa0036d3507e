@@ -175,6 +175,7 @@ export default function DashboardOverview() {
           fetchAll();
         }}
         defaultValues={editRecord?.fields}
+        recordId={editRecord?.record_id}
         enablePhotoScan={AI_PHOTO_SCAN['Beispieleingabe']}
         enablePhotoLocation={AI_PHOTO_LOCATION['Beispieleingabe']}
       />

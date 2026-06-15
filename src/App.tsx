@@ -8,6 +8,7 @@ import { Layout } from '@/components/Layout';
 import DashboardOverview from '@/pages/DashboardOverview';
 import AdminPage from '@/pages/AdminPage';
 import BeispieleingabePage from '@/pages/BeispieleingabePage';
+import BeispieleingabeDetailPage from '@/pages/BeispieleingabeDetailPage';
 import PublicFormBeispieleingabe from '@/pages/public/PublicForm_Beispieleingabe';
 // <public:imports>
 // </public:imports>
@@ -27,6 +28,7 @@ export default function App() {
               <Route element={<Layout />}>
                 <Route index element={<DashboardOverview />} />
                 <Route path="beispieleingabe" element={<BeispieleingabePage />} />
+                <Route path="beispieleingabe/:id" element={<BeispieleingabeDetailPage />} />
                 <Route path="admin" element={<AdminPage />} />
                 {/* <custom:routes> */}
                 {/* </custom:routes> */}
